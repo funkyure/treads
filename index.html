@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社群內容戰情中心</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e28;
+    --bg4: #212636;
+    --border: #2a2f3f;
+    --border2: #363d52;
+    --text: #e8eaf0;
+    --text2: #9ba3bc;
+    --text3: #5c6480;
+    --accent: #e84545;
+    --accent2: #ff7043;
+    --gold: #f0c040;
+    --teal: #2ec4b6;
+    --purple: #7c6fcd;
+    --green: #4caf7d;
+    --threads: #a855f7;
+    --twitter: #1d9bf0;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+
+  .logo span {
+    font-style: normal;
+    color: var(--text2);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    margin-left: 8px;
+    letter-spacing: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .cron-badge {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cron-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    padding: 12px 18px;
+    cursor: pointer;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { color: var(--text2); }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── MAIN ── */
+  main {
+    padding: 20px 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+
+  @media (max-width: 1100px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .grid-7 { grid-template-columns: repeat(4, 1fr); }
+    main { padding: 12px; }
+  }
+  @media (max-width: 480px) {
+    .grid-7 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'Space Mono', monospace;
+    margin-top: 2px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn:hover { background: #c73535; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-outline:hover { background: var(--bg3); border-color: var(--text3); }
+
+  .btn-ghost {
+    background: transparent;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .btn-ghost:hover { color: var(--text); background: var(--bg3); }
+
+  .btn-danger { background: transparent; border: 1px solid #c73535; color: #e84545; }
+  .btn-danger:hover { background: rgba(232,69,69,0.1); }
+
+  /* ── TAGS / BADGES ── */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tag-topic { background: rgba(124,111,205,0.2); color: var(--purple); border: 1px solid rgba(124,111,205,0.3); }
+  .tag-threads { background: rgba(168,85,247,0.15); color: var(--threads); border: 1px solid rgba(168,85,247,0.3); }
+  .tag-x { background: rgba(29,155,240,0.15); color: var(--twitter); border: 1px solid rgba(29,155,240,0.3); }
+  .tag-zh { background: rgba(240,192,64,0.15); color: var(--gold); }
+  .tag-en { background: rgba(46,196,182,0.15); color: var(--teal); }
+  .tag-draft { background: rgba(255,112,67,0.15); color: var(--accent2); }
+  .tag-used { background: rgba(76,175,125,0.15); color: var(--green); }
+  .tag-archived { background: rgba(92,100,128,0.2); color: var(--text3); }
+
+  /* ── WEEK CALENDAR ── */
+  .day-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+  }
+
+  .day-card:hover { border-color: var(--border2); background: var(--bg4); }
+  .day-card.today { border-color: var(--accent); background: rgba(232,69,69,0.06); }
+  .day-card.tomorrow { border-color: var(--gold); background: rgba(240,192,64,0.04); }
+
+  .day-card .day-name {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .day-card .day-date {
+    font-size: 20px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .day-card.today .day-date { color: var(--accent); }
+  .day-card.tomorrow .day-date { color: var(--gold); }
+
+  .day-card .topic-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .day-card .topic-emoji { font-size: 20px; margin-bottom: 6px; }
+
+  .today-badge {
+    position: absolute;
+    top: -8px; left: 50%; transform: translateX(-50%);
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .tomorrow-badge {
+    position: absolute;
+    top: -8px; left: 50%; transform: translateX(-50%);
+    background: var(--gold);
+    color: #000;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* ── TOPIC DETAIL PANEL ── */
+  .topic-panel {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .topic-panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .angle-list { list-style: none; }
+  .angle-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .angle-list li:last-child { border-bottom: none; }
+  .angle-list li::before { content: '›'; color: var(--accent); font-size: 16px; }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .stat-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg3); }
+
+  .perf-star { color: var(--gold); font-size: 14px; }
+
+  .engagement-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+
+  .bar-fill { height: 100%; border-radius: 2px; }
+
+  /* ── IDEA CARDS ── */
+  .idea-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .idea-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .idea-card:hover { border-color: var(--border2); }
+
+  .idea-card-title { font-weight: 500; margin-bottom: 8px; line-height: 1.4; }
+
+  .idea-card-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .idea-card-source { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+
+  .idea-card-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .idea-card .hashtags { font-size: 11px; color: var(--teal); margin-bottom: 8px; }
+
+  /* ── QUOTE CARDS ── */
+  .quote-card {
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .quote-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .quote-category { margin-top: 6px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.hidden { display: none; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 24px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; color: var(--text3); margin-bottom: 6px; font-family: 'Space Mono', monospace; letter-spacing: 0.5px; }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .form-select { cursor: pointer; }
+
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .filter-chip {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .filter-chip:hover { border-color: var(--border2); }
+  .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── CHARTS ── */
+  .chart-container { position: relative; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { width: 80px; font-size: 12px; color: var(--text2); text-align: right; flex-shrink: 0; }
+  .bar-outer { flex: 1; height: 28px; background: var(--bg3); border-radius: 4px; overflow: hidden; position: relative; }
+  .bar-inner { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-family: 'Space Mono', monospace; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+  .bar-value { min-width: 50px; font-size: 12px; color: var(--text2); font-family: 'Space Mono', monospace; }
+
+  /* Donut */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── COMPETITOR CARDS ── */
+  .competitor-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .competitor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .competitor-name { font-weight: 700; }
+  .competitor-handle { font-size: 12px; color: var(--text3); font-family: 'Space Mono', monospace; }
+
+  .competitor-topics { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ── WORD CLOUD ── */
+  #wordcloud-canvas { width: 100%; display: block; border-radius: var(--radius); }
+
+  .keyword-input-wrap { display: flex; gap: 8px; margin-bottom: 12px; }
+  .keyword-input-wrap input { flex: 1; }
+
+  .keyword-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .keyword-tag {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: default;
+  }
+
+  .keyword-tag .remove { cursor: pointer; color: var(--text3); font-size: 14px; line-height: 1; }
+  .keyword-tag .remove:hover { color: var(--accent); }
+
+  /* ── PENDING ── */
+  .pending-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .pending-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  .pending-content { flex: 1; }
+  .pending-title { font-weight: 500; margin-bottom: 6px; }
+  .pending-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .auto-badge {
+    background: rgba(76,175,125,0.15);
+    border: 1px solid rgba(76,175,125,0.3);
+    color: var(--green);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .urgent-badge {
+    background: rgba(232,69,69,0.15);
+    border: 1px solid rgba(232,69,69,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── TOPIC COLORS ── */
+  .topic-回顧 { color: #64b5f6; }
+  .topic-觀念 { color: var(--teal); }
+  .topic-時事 { color: var(--accent2); }
+  .topic-個股 { color: var(--gold); }
+  .topic-ESG { color: var(--green); }
+  .topic-書摘 { color: var(--purple); }
+  .topic-展望 { color: #e91e8c; }
+
+  .dot-回顧 { background: #64b5f6; }
+  .dot-觀念 { background: var(--teal); }
+  .dot-時事 { background: var(--accent2); }
+  .dot-個股 { background: var(--gold); }
+  .dot-ESG { background: var(--green); }
+  .dot-書摘 { background: var(--purple); }
+  .dot-展望 { background: #e91e8c; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* ── IMAGE LIBRARY ── */
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .img-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .img-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: var(--bg4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Space Mono', monospace;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .img-info { padding: 8px 10px; }
+  .img-id { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--teal); }
+  .img-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── TEMPLATE ── */
+  .template-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .template-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .template-body {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+    white-space: pre-line;
+    background: var(--bg2);
+    border-radius: 6px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .gap-12 { gap: 12px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-12 { margin-bottom: 12px; }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .flex-wrap { flex-wrap: wrap; }
+  .gap-8 { gap: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">Brandyfund<span>SOCIAL HQ</span></div>
+  </div>
+  <div class="header-right">
+    <div class="cron-badge">
+      <span class="cron-dot"></span>
+      CRON 17:30
+    </div>
+    <span id="current-time">--:--</span>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="switchSection('weekly')">📅 七日輪播</button>
+  <button class="nav-btn" onclick="switchSection('ideas')">💡 靈感庫</button>
+  <button class="nav-btn" onclick="switchSection('materials')">📦 素材庫</button>
+  <button class="nav-btn" onclick="switchSection('posts')">📋 發布紀錄</button>
+  <button class="nav-btn" onclick="switchSection('analytics')">📊 成效分析</button>
+  <button class="nav-btn" onclick="switchSection('competitors')">🔍 競品追蹤</button>
+  <button class="nav-btn" onclick="switchSection('pending')">⏰ 待發布</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════════════════
+       1. WEEKLY CALENDAR
+  ══════════════════════════════════════════════════ -->
+  <section id="s-weekly" class="section active">
+    <div class="section-header">
+      <div>
+        <div class="section-title">七日主題輪播</div>
+        <div class="section-sub">點擊任一天查看建議角度與素材</div>
+      </div>
+    </div>
+
+    <div class="grid-7" id="week-cards"></div>
+
+    <div id="topic-detail" style="display:none"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       2. IDEAS
+  ══════════════════════════════════════════════════ -->
+  <section id="s-ideas" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">內容靈感庫</div>
+        <div class="section-sub" id="idea-count">0 則靈感</div>
+      </div>
+      <button class="btn" onclick="openIdeaModal()">＋ 新增靈感</button>
+    </div>
+
+    <div class="filter-bar" id="idea-filters">
+      <span style="font-size:12px;color:var(--text3);">主題：</span>
+      <div class="filter-chip active" data-filter="all" onclick="filterIdeas('topic','all',this)">全部</div>
+      <div class="filter-chip" data-filter="回顧" onclick="filterIdeas('topic','回顧',this)">回顧</div>
+      <div class="filter-chip" data-filter="觀念" onclick="filterIdeas('topic','觀念',this)">觀念</div>
+      <div class="filter-chip" data-filter="時事" onclick="filterIdeas('topic','時事',this)">時事</div>
+      <div class="filter-chip" data-filter="個股" onclick="filterIdeas('topic','個股',this)">個股</div>
+      <div class="filter-chip" data-filter="ESG" onclick="filterIdeas('topic','ESG',this)">ESG</div>
+      <div class="filter-chip" data-filter="書摘" onclick="filterIdeas('topic','書摘',this)">書摘</div>
+      <div class="filter-chip" data-filter="展望" onclick="filterIdeas('topic','展望',this)">展望</div>
+      <span style="font-size:12px;color:var(--text3);margin-left:8px;">狀態：</span>
+      <div class="filter-chip active-st" data-filter="all" onclick="filterIdeas('status','all',this)">全部</div>
+      <div class="filter-chip" data-filter="草稿" onclick="filterIdeas('status','草稿',this)">草稿</div>
+      <div class="filter-chip" data-filter="已用" onclick="filterIdeas('status','已用',this)">已用</div>
+      <div class="filter-chip" data-filter="封存" onclick="filterIdeas('status','封存',this)">封存</div>
+    </div>
+
+    <div class="idea-grid" id="idea-grid"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       3. MATERIALS
+  ══════════════════════════════════════════════════ -->
+  <section id="s-materials" class="section">
+    <div class="section-title" style="margin-bottom:16px;">素材庫</div>
+
+    <!-- Sub tabs -->
+    <div class="filter-bar" style="margin-bottom:20px;">
+      <div class="filter-chip active" onclick="switchMaterial('images',this)">🖼 配圖記錄</div>
+      <div class="filter-chip" onclick="switchMaterial('quotes',this)">💬 金句庫</div>
+      <div class="filter-chip" onclick="switchMaterial('templates',this)">📄 模板庫</div>
+    </div>
+
+    <div id="mat-images">
+      <div class="flex justify-between items-center mb-12">
+        <span style="font-size:12px;color:var(--text3);">已記錄 <span id="img-count">0</span> 張</span>
+        <button class="btn btn-sm" onclick="openImgModal()">＋ 新增圖片</button>
+      </div>
+      <div class="img-grid" id="img-grid"></div>
+    </div>
+
+    <div id="mat-quotes" style="display:none">
+      <div class="flex justify-between items-center mb-12">
+        <span style="font-size:12px;color:var(--text3);">共 <span id="quote-count">0</span> 則金句</span>
+        <button class="btn btn-sm" onclick="openQuoteModal()">＋ 新增金句</button>
+      </div>
+      <div id="quote-list"></div>
+    </div>
+
+    <div id="mat-templates" style="display:none">
+      <div class="flex justify-between items-center mb-12">
+        <span style="font-size:12px;color:var(--text3);">共 <span id="tmpl-count">0</span> 個模板</span>
+        <button class="btn btn-sm" onclick="openTmplModal()">＋ 新增模板</button>
+      </div>
+      <div class="grid-2" id="tmpl-grid"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       4. POSTS
+  ══════════════════════════════════════════════════ -->
+  <section id="s-posts" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">已發布貼文紀錄</div>
+        <div class="section-sub" id="post-count-label">0 則貼文</div>
+      </div>
+      <button class="btn" onclick="openPostModal()">＋ 新增貼文</button>
+    </div>
+
+    <div class="filter-bar">
+      <span style="font-size:12px;color:var(--text3);">平台：</span>
+      <div class="filter-chip active" onclick="filterPosts('platform','全部',this)">全部</div>
+      <div class="filter-chip" onclick="filterPosts('platform','Threads',this)">Threads</div>
+      <div class="filter-chip" onclick="filterPosts('platform','X',this)">X</div>
+      <span style="font-size:12px;color:var(--text3);margin-left:8px;">主題：</span>
+      <div class="filter-chip active" onclick="filterPosts('topic','全部',this)">全部</div>
+      <div class="filter-chip" onclick="filterPosts('topic','回顧',this)">回顧</div>
+      <div class="filter-chip" onclick="filterPosts('topic','觀念',this)">觀念</div>
+      <div class="filter-chip" onclick="filterPosts('topic','時事',this)">時事</div>
+      <div class="filter-chip" onclick="filterPosts('topic','個股',this)">個股</div>
+      <div class="filter-chip" onclick="filterPosts('topic','ESG',this)">ESG</div>
+      <div class="filter-chip" onclick="filterPosts('topic','書摘',this)">書摘</div>
+      <div class="filter-chip" onclick="filterPosts('topic','展望',this)">展望</div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <table class="data-table" id="posts-table">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>平台</th>
+            <th>主題</th>
+            <th>內容摘要</th>
+            <th>互動率</th>
+            <th>表現</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="posts-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       5. ANALYTICS
+  ══════════════════════════════════════════════════ -->
+  <section id="s-analytics" class="section">
+    <div class="section-title" style="margin-bottom:16px;">成效分析</div>
+
+    <div class="stats-strip" id="stats-strip"></div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="card-title">主題互動率排行</div>
+        <div class="bar-chart" id="topic-bar-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">平台對比</div>
+        <div class="donut-wrap" id="platform-donut">
+          <canvas id="donut-canvas" width="160" height="160"></canvas>
+          <div class="donut-legend" id="donut-legend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">中文 vs 英文</div>
+        <div class="bar-chart" id="lang-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">互動率趨勢（近10篇）</div>
+        <canvas id="trend-canvas" width="400" height="160"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       6. COMPETITORS
+  ══════════════════════════════════════════════════ -->
+  <section id="s-competitors" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">競品追蹤</div>
+        <div class="section-sub">手動記錄競品動態</div>
+      </div>
+      <button class="btn" onclick="openCompModal()">＋ 新增追蹤</button>
+    </div>
+
+    <div class="grid-2 mt-12" id="competitor-grid"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-header" style="margin-bottom:12px;">
+      <div class="card-title" style="margin:0">熱詞雲</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-outline" onclick="renderWordCloud()">🔄 重新生成</button>
+        <button class="btn btn-sm" onclick="openKeywordModal()">＋ 新增關鍵字</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="keyword-tags" id="keyword-tags"></div>
+      <canvas id="wordcloud-canvas" height="220"></canvas>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       7. PENDING
+  ══════════════════════════════════════════════════ -->
+  <section id="s-pending" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">待發布清單</div>
+        <div class="section-sub">今日排程與緊急插單</div>
+      </div>
+      <button class="btn" onclick="openUrgentModal()">＋ 緊急插單</button>
+    </div>
+
+    <div id="pending-list"></div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════ -->
+
+<!-- IDEA MODAL -->
+<div class="modal-overlay hidden" id="idea-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="idea-modal-title">新增靈感</span>
+      <button class="btn-ghost" onclick="closeModal('idea-modal')">✕</button>
+    </div>
+    <input type="hidden" id="idea-edit-id">
+    <div class="form-group">
+      <label class="form-label">標題</label>
+      <input class="form-input" id="idea-title" placeholder="靈感標題">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">主題</label>
+        <select class="form-select" id="idea-topic">
+          <option>回顧</option><option>觀念</option><option>時事</option>
+          <option>個股</option><option>ESG</option><option>書摘</option><option>展望</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">語言</label>
+        <select class="form-select" id="idea-lang">
+          <option>中文</option><option>英文</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">靈感來源</label>
+        <input class="form-input" id="idea-source" placeholder="新聞/書籍/觀察...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">狀態</label>
+        <select class="form-select" id="idea-status">
+          <option>草稿</option><option>已用</option><option>封存</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Hashtags（空格分隔）</label>
+      <input class="form-input" id="idea-tags" placeholder="#台股 #ETF #投資觀念">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('idea-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveIdea()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGE MODAL -->
+<div class="modal-overlay hidden" id="img-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>新增配圖記錄</span>
+      <button class="btn-ghost" onclick="closeModal('img-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">圖片 ID（Unsplash/Pexels）</label>
+      <input class="form-input" id="img-id-input" placeholder="e.g. xkBaqlcqeb4">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">來源</label>
+        <select class="form-select" id="img-source">
+          <option>Unsplash</option><option>Pexels</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">主題</label>
+        <select class="form-select" id="img-topic">
+          <option>回顧</option><option>觀念</option><option>時事</option>
+          <option>個股</option><option>ESG</option><option>書摘</option><option>展望</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">使用日期</label>
+      <input type="date" class="form-input" id="img-date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">備註</label>
+      <input class="form-input" id="img-note" placeholder="主題描述、關鍵字">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('img-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveImg()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE MODAL -->
+<div class="modal-overlay hidden" id="quote-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>新增金句</span>
+      <button class="btn-ghost" onclick="closeModal('quote-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">金句內容</label>
+      <textarea class="form-textarea" id="quote-text-input" placeholder="「市場短期是投票機，長期是體重計。」"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">出處/作者</label>
+        <input class="form-input" id="quote-author" placeholder="— 作者">
+      </div>
+      <div class="form-group">
+        <label class="form-label">分類標籤</label>
+        <input class="form-input" id="quote-cat" placeholder="價值投資、風險管理...">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('quote-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveQuote()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE MODAL -->
+<div class="modal-overlay hidden" id="tmpl-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>新增模板</span>
+      <button class="btn-ghost" onclick="closeModal('tmpl-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">模板名稱</label>
+        <input class="form-input" id="tmpl-name" placeholder="週一回顧模板">
+      </div>
+      <div class="form-group">
+        <label class="form-label">對應主題</label>
+        <select class="form-select" id="tmpl-topic">
+          <option>回顧</option><option>觀念</option><option>時事</option>
+          <option>個股</option><option>ESG</option><option>書摘</option><option>展望</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">模板結構（用 [佔位符] 標示變數）</label>
+      <textarea class="form-textarea" id="tmpl-body" style="min-height:140px" placeholder="上週市場回顧 🗓&#10;&#10;[主要事件]&#10;&#10;影響層面：[分析]&#10;&#10;下週可以關注 [重點]&#10;&#10;#台股 #市場回顧"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('tmpl-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveTmpl()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-overlay hidden" id="post-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>新增貼文紀錄</span>
+      <button class="btn-ghost" onclick="closeModal('post-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">日期</label>
+        <input type="date" class="form-input" id="post-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">平台</label>
+        <select class="form-select" id="post-platform">
+          <option>Threads</option><option>X</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">主題</label>
+        <select class="form-select" id="post-topic">
+          <option>回顧</option><option>觀念</option><option>時事</option>
+          <option>個股</option><option>ESG</option><option>書摘</option><option>展望</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">互動率 (%)</label>
+        <input type="number" class="form-input" id="post-eng" placeholder="8.2" step="0.1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">內容摘要</label>
+      <textarea class="form-textarea" id="post-summary" placeholder="貼文內容摘要..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">配圖 ID（選填）</label>
+      <input class="form-input" id="post-img" placeholder="Unsplash ID">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('post-modal')">取消</button>
+      <button class="btn btn-sm" onclick="savePost()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPETITOR MODAL -->
+<div class="modal-overlay hidden" id="comp-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>新增競品追蹤</span>
+      <button class="btn-ghost" onclick="closeModal('comp-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">名稱</label>
+        <input class="form-input" id="comp-name" placeholder="財經創作者名稱">
+      </div>
+      <div class="form-group">
+        <label class="form-label">帳號</label>
+        <input class="form-input" id="comp-handle" placeholder="@handle">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">最近主題（逗號分隔）</label>
+      <input class="form-input" id="comp-topics" placeholder="台股展望, 美股財報, AI投資">
+    </div>
+    <div class="form-group">
+      <label class="form-label">備註</label>
+      <input class="form-input" id="comp-note" placeholder="風格特色、粉絲規模...">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('comp-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveComp()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- KEYWORD MODAL -->
+<div class="modal-overlay hidden" id="keyword-modal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-title">
+      <span>新增熱詞</span>
+      <button class="btn-ghost" onclick="closeModal('keyword-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">關鍵字</label>
+      <input class="form-input" id="kw-input" placeholder="台積電、降息、ESG...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">權重（1–10）</label>
+      <input type="number" class="form-input" id="kw-weight" value="5" min="1" max="10">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('keyword-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveKeyword()">加入</button>
+    </div>
+  </div>
+</div>
+
+<!-- URGENT MODAL -->
+<div class="modal-overlay hidden" id="urgent-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>緊急插單</span>
+      <button class="btn-ghost" onclick="closeModal('urgent-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">發布時間</label>
+        <input type="time" class="form-input" id="urgent-time">
+      </div>
+      <div class="form-group">
+        <label class="form-label">平台</label>
+        <select class="form-select" id="urgent-platform">
+          <option>Threads</option><option>X</option><option>兩者</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">主題 / 標題</label>
+      <input class="form-input" id="urgent-title" placeholder="貼文主題">
+    </div>
+    <div class="form-group">
+      <label class="form-label">貼文內容</label>
+      <textarea class="form-textarea" id="urgent-content" placeholder="貼文草稿..." style="min-height:100px;"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('urgent-modal')">取消</button>
+      <button class="btn btn-sm" onclick="saveUrgent()">插單</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+const TOPICS = {
+  0: { name:'展望', emoji:'🌅', color:'#e91e8c', angles:['下週三大關注事件','資金流向預測','技術面關鍵支撐位'] },
+  1: { name:'回顧', emoji:'📆', color:'#64b5f6', angles:['上週五大要聞整理','漲跌幅排行觀察','市場情緒溫度計'] },
+  2: { name:'觀念', emoji:'💡', color:'#2ec4b6', angles:['一個你可能誤解的投資邏輯','反直覺的市場現象','行為財務學案例'] },
+  3: { name:'時事', emoji:'📰', color:'#ff7043', angles:['事件影響鏈分析','市場已定價了嗎？','你該在乎嗎？'] },
+  4: { name:'個股', emoji:'📈', color:'#f0c040', angles:['法說會重點整理','財務比率解讀','護城河怎麼看'] },
+  5: { name:'ESG', emoji:'🌿', color:'#4caf7d', angles:['ESG洗綠案例分析','永續績效 vs 財務績效','台灣ESG最新進度'] },
+  6: { name:'書摘', emoji:'📚', color:'#7c6fcd', angles:['一個顛覆你看法的論點','書中金句與現況連結','這本書教我最重要的事'] }
+};
+
+function defaultData() {
+  return {
+    ideas: [
+      { id:1, title:'為什麼大多數人買在高點？', topic:'觀念', lang:'中文', source:'行為財務學研究', status:'草稿', tags:'#投資心理 #散戶行為' },
+      { id:2, title:'ESG 評級被下調後的股價反應', topic:'ESG', lang:'中文', source:'Bloomberg資料', status:'草稿', tags:'#ESG #股價 #評級' },
+      { id:3, title:'債券 ETF 的隱藏成本', topic:'觀念', lang:'中文', source:'ETF研究報告', status:'草稿', tags:'#債券 #ETF #費用' },
+      { id:4, title:'My leverage strategy explained', topic:'觀念', lang:'英文', source:'個人操作心得', status:'草稿', tags:'#leverage #risk' },
+      { id:5, title:'2026 下半年台股展望', topic:'展望', lang:'中文', source:'各大法人報告', status:'草稿', tags:'#台股 #展望 #2026' }
+    ],
+    posts: [
+      { id:1, date:'2026-05-23', platform:'Threads', topic:'展望', summary:'本週三大關注事件：Fed會議紀要、台積電ADR走勢、油價動向...', eng:5.9, img:'' },
+      { id:2, date:'2026-05-19', platform:'Threads', topic:'時事', summary:'川普關稅對台積電的影響：短期雜音還是結構性轉變？', eng:8.2, img:'xkBaqlcqeb4' },
+      { id:3, date:'2026-05-18', platform:'X', topic:'觀念', summary:"Why I stopped trying to time the market after 10 years...", eng:5.1, img:'' },
+      { id:4, date:'2026-05-17', platform:'Threads', topic:'書摘', summary:'《投資最重要的事》讀後：霍華馬克斯的第二層思考是什麼？', eng:12.5, img:'Y5bvRlcCx8k' },
+      { id:5, date:'2026-05-16', platform:'Threads', topic:'個股', summary:'台積電法說會重點整理：AI需求、CoWoS產能、外幣避險策略', eng:9.8, img:'' },
+      { id:6, date:'2026-05-15', platform:'X', topic:'ESG', summary:'The real cost of greenwashing: why some ESG funds hold more oil than you think', eng:3.2, img:'' },
+      { id:7, date:'2026-05-14', platform:'Threads', topic:'回顧', summary:'上週台股大漲500點：主力買超名單、外資動向一次看', eng:6.7, img:'' },
+      { id:8, date:'2026-05-13', platform:'Threads', topic:'時事', summary:'聯準會利率決策前瞻：鮑爾說了什麼，市場聽到了什麼？', eng:7.3, img:'' },
+      { id:9, date:'2026-05-12', platform:'X', topic:'觀念', summary:"Risk management is not about avoiding loss — it's about surviving it", eng:4.8, img:'' },
+      { id:10, date:'2026-05-10', platform:'Threads', topic:'ESG', summary:'碳權交易入門：什麼是碳配額？台灣企業如何應對？', eng:4.1, img:'' }
+    ],
+    quotes: [
+      { id:1, text:'投資不是為了致富，是為了不變窮。', author:'', category:'風險管理' },
+      { id:2, text:'市場短期是投票機，長期是體重計。', author:'班傑明·葛拉漢', category:'價值投資' },
+      { id:3, text:'你無法預測風暴，但你可以造船。', author:'', category:'資產配置' },
+      { id:4, text:'最好的投資就是投資自己。', author:'巴菲特', category:'成長思維' },
+      { id:5, text:'貪婪時恐懼，恐懼時貪婪。', author:'巴菲特', category:'逆向操作' }
+    ],
+    images: [
+      { id:1, imgId:'xkBaqlcqeb4', source:'Unsplash', topic:'時事', date:'2026-05-19', note:'關稅/貿易主題' },
+      { id:2, imgId:'Y5bvRlcCx8k', source:'Unsplash', topic:'書摘', date:'2026-05-17', note:'書本/閱讀' },
+      { id:3, imgId:'JKUTrJ4vK00', source:'Unsplash', topic:'ESG', date:'2026-05-15', note:'綠色/永續' }
+    ],
+    templates: [
+      { id:1, name:'週一回顧模板', topic:'回顧', body:'上週市場回顧 🗓\n\n[主要事件] 在這週佔據了大多數目光。\n\n影響層面：[分析]\n\n幾個數字值得留意：[數據]\n\n下週可以關注 [重點]\n\n#台股 #市場回顧' },
+      { id:2, name:'週二觀念模板', topic:'觀念', body:'一個很多人搞錯的投資邏輯 💡\n\n很多人以為 [誤解]。\n\n但實際上，[正確認知]。\n\n舉個例子：[案例]\n\n所以下次遇到類似情況，[建議做法]。\n\n#投資觀念 #理財' }
+    ],
+    competitors: [
+      { id:1, name:'財報狗', handle:'@findbigstock', topics:['個股分析','財報解讀','選股策略'], note:'專注個股基本面' },
+      { id:2, name:'股感知識庫', handle:'@stockfeel', topics:['觀念教學','市場時事','基金'], note:'教育向內容為主' }
+    ],
+    keywords: [
+      { word:'台積電', weight:9 }, { word:'降息', weight:8 }, { word:'ESG', weight:7 },
+      { word:'AI', weight:9 }, { word:'台股', weight:8 }, { word:'通膨', weight:6 },
+      { word:'能源轉型', weight:5 }, { word:'Fed', weight:7 }, { word:'ETF', weight:6 },
+      { word:'巴菲特', weight:5 }, { word:'財報季', weight:6 }, { word:'碳稅', weight:4 }
+    ],
+    pending: [
+      { id:1, time:'17:30', platform:'Threads', title:'今日自動生成：觀念貼文', content:'', isAuto:true, topic:'觀念' }
+    ]
+  };
+}
+
+function loadData() {
+  try {
+    const s = localStorage.getItem('social_hq_data');
+    return s ? JSON.parse(s) : defaultData();
+  } catch { return defaultData(); }
+}
+
+function saveData() {
+  localStorage.setItem('social_hq_data', JSON.stringify(DB));
+}
+
+let DB = loadData();
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function switchSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const map = {weekly:0, ideas:1, materials:2, posts:3, analytics:4, competitors:5, pending:6};
+  btns[map[id]].classList.add('active');
+
+  if (id === 'weekly') renderWeekly();
+  else if (id === 'ideas') renderIdeas();
+  else if (id === 'materials') renderMaterials();
+  else if (id === 'posts') renderPosts();
+  else if (id === 'analytics') renderAnalytics();
+  else if (id === 'competitors') renderCompetitors();
+  else if (id === 'pending') renderPending();
+}
+
+// ══════════════════════════════════════════════════
+// WEEKLY
+// ══════════════════════════════════════════════════
+let selectedDay = null;
+
+function renderWeekly() {
+  const today = new Date();
+  const todayDow = today.getDay(); // 0=Sun
+  const container = document.getElementById('week-cards');
+  container.innerHTML = '';
+
+  // Show Mon–Sun of current week
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((todayDow + 6) % 7));
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const dow = d.getDay();
+    const topic = TOPICS[dow];
+    const dayNames = ['日','一','二','三','四','五','六'];
+    const isToday = d.toDateString() === today.toDateString();
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+    const isTomorrow = d.toDateString() === tomorrow.toDateString();
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (isToday?' today':'') + (isTomorrow?' tomorrow':'');
+    card.innerHTML = `
+      ${isToday ? '<span class="today-badge">今天</span>' : ''}
+      ${isTomorrow ? '<span class="tomorrow-badge">明天</span>' : ''}
+      <div class="day-name">週${dayNames[dow]}</div>
+      <div class="day-date">${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}</div>
+      <div class="topic-emoji">${topic.emoji}</div>
+      <div class="topic-name topic-${topic.name}">${topic.name}</div>
+    `;
+    card.onclick = () => showTopicDetail(dow, topic, isToday, isTomorrow);
+    container.appendChild(card);
+  }
+}
+
+function showTopicDetail(dow, topic, isToday, isTomorrow) {
+  const panel = document.getElementById('topic-detail');
+
+  // Gather historical posts with this topic
+  const historicalPosts = DB.posts.filter(p => p.topic === topic.name);
+  const avgEng = historicalPosts.length
+    ? (historicalPosts.reduce((a,b) => a + b.eng, 0) / historicalPosts.length).toFixed(1)
+    : 'N/A';
+
+  const histHTML = historicalPosts.length === 0
+    ? '<span style="color:var(--text3);font-size:12px;">尚無歷史紀錄</span>'
+    : historicalPosts.map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <span class="tag tag-${p.platform.toLowerCase() === 'x' ? 'x' : 'threads'}" style="margin-right:6px;">${p.platform}</span>
+            <span style="font-size:12px;color:var(--text2);">${p.summary.substring(0,40)}...</span>
+          </div>
+          <span style="font-family:'Space Mono',monospace;font-size:12px;color:${p.eng >= 8 ? 'var(--green)' : 'var(--text3)'};">${p.eng}%</span>
+        </div>
+      `).join('');
+
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div class="topic-panel">
+      <div class="topic-panel-title">
+        <span>${topic.emoji}</span>
+        <span style="color:${topic.color}">${topic.name}</span>
+        ${isToday ? '<span class="tag tag-draft" style="font-size:11px;">今天的主題</span>' : ''}
+      </div>
+      <div class="grid-2 gap-12">
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">建議切入角度</div>
+          <ul class="angle-list">
+            ${topic.angles.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">歷史同主題表現 <span style="color:var(--text);font-weight:normal;font-family:'Noto Sans TC',sans-serif;">(平均 ${avgEng}%)</span></div>
+          ${histHTML}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════════
+// IDEAS
+// ══════════════════════════════════════════════════
+let ideaFilters = { topic: 'all', status: 'all' };
+
+function filterIdeas(type, val, el) {
+  ideaFilters[type] = val;
+  const group = type === 'topic' ? Array.from(document.querySelectorAll('#idea-filters .filter-chip:not(.active-st)')) : [];
+
+  if (type === 'topic') {
+    document.querySelectorAll('#idea-filters .filter-chip:not(.active-st)').forEach(c => c.classList.remove('active'));
+  } else {
+    document.querySelectorAll('.active-st').forEach(c => c.classList.remove('active'));
+  }
+  el.classList.add(type === 'status' ? 'active active-st' : 'active');
+  if (type === 'status') el.classList.add('active-st');
+  renderIdeas();
+}
+
+function renderIdeas() {
+  const grid = document.getElementById('idea-grid');
+  let items = DB.ideas;
+  if (ideaFilters.topic !== 'all') items = items.filter(i => i.topic === ideaFilters.topic);
+  if (ideaFilters.status !== 'all') items = items.filter(i => i.status === ideaFilters.status);
+
+  document.getElementById('idea-count').textContent = `${DB.ideas.length} 則靈感`;
+
+  if (items.length === 0) {
+    grid.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px 0;">沒有符合條件的靈感</div>';
+    return;
+  }
+
+  grid.innerHTML = items.map(idea => `
+    <div class="idea-card">
+      <div class="idea-card-title">${idea.title}</div>
+      <div class="idea-card-meta">
+        <span class="tag tag-topic">${idea.topic}</span>
+        <span class="tag ${idea.lang === '中文' ? 'tag-zh' : 'tag-en'}">${idea.lang}</span>
+        <span class="tag ${idea.status === '草稿' ? 'tag-draft' : idea.status === '已用' ? 'tag-used' : 'tag-archived'}">${idea.status}</span>
+      </div>
+      ${idea.source ? `<div class="idea-card-source">來源：${idea.source}</div>` : ''}
+      ${idea.tags ? `<div class="hashtags">${idea.tags}</div>` : ''}
+      <div class="idea-card-actions">
+        <button class="btn btn-ghost" style="font-size:11px;" onclick="editIdea(${idea.id})">編輯</button>
+        <button class="btn btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deleteIdea(${idea.id})">刪除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openIdeaModal(id) {
+  document.getElementById('idea-modal-title').textContent = id ? '編輯靈感' : '新增靈感';
+  document.getElementById('idea-edit-id').value = id || '';
+  if (id) {
+    const item = DB.ideas.find(i => i.id === id);
+    document.getElementById('idea-title').value = item.title;
+    document.getElementById('idea-topic').value = item.topic;
+    document.getElementById('idea-lang').value = item.lang;
+    document.getElementById('idea-source').value = item.source;
+    document.getElementById('idea-status').value = item.status;
+    document.getElementById('idea-tags').value = item.tags;
+  } else {
+    document.getElementById('idea-title').value = '';
+    document.getElementById('idea-source').value = '';
+    document.getElementById('idea-tags').value = '';
+  }
+  openModal('idea-modal');
+}
+
+function editIdea(id) { openIdeaModal(id); }
+
+function saveIdea() {
+  const editId = parseInt(document.getElementById('idea-edit-id').value);
+  const data = {
+    id: editId || Date.now(),
+    title: document.getElementById('idea-title').value.trim(),
+    topic: document.getElementById('idea-topic').value,
+    lang: document.getElementById('idea-lang').value,
+    source: document.getElementById('idea-source').value.trim(),
+    status: document.getElementById('idea-status').value,
+    tags: document.getElementById('idea-tags').value.trim()
+  };
+  if (!data.title) return alert('請填寫標題');
+  if (editId) {
+    const idx = DB.ideas.findIndex(i => i.id === editId);
+    DB.ideas[idx] = data;
+  } else {
+    DB.ideas.unshift(data);
+  }
+  saveData(); closeModal('idea-modal'); renderIdeas();
+}
+
+function deleteIdea(id) {
+  if (!confirm('確定刪除？')) return;
+  DB.ideas = DB.ideas.filter(i => i.id !== id);
+  saveData(); renderIdeas();
+}
+
+// ══════════════════════════════════════════════════
+// MATERIALS
+// ══════════════════════════════════════════════════
+function switchMaterial(type, el) {
+  document.querySelectorAll('.filter-bar .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mat-images').style.display = type === 'images' ? 'block' : 'none';
+  document.getElementById('mat-quotes').style.display = type === 'quotes' ? 'block' : 'none';
+  document.getElementById('mat-templates').style.display = type === 'templates' ? 'block' : 'none';
+  if (type === 'images') renderImages();
+  else if (type === 'quotes') renderQuotes();
+  else renderTemplates();
+}
+
+function renderMaterials() { renderImages(); renderQuotes(); renderTemplates(); }
+
+function renderImages() {
+  const grid = document.getElementById('img-grid');
+  document.getElementById('img-count').textContent = DB.images.length;
+  grid.innerHTML = DB.images.map(img => `
+    <div class="img-card">
+      <div class="img-thumb">${img.source}/${img.imgId}</div>
+      <div class="img-info">
+        <div class="img-id">${img.imgId}</div>
+        <div class="img-meta">
+          <span class="tag tag-topic" style="font-size:10px;">${img.topic}</span>
+          &nbsp;${img.date}
+        </div>
+        ${img.note ? `<div class="img-meta" style="margin-top:3px;">${img.note}</div>` : ''}
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button class="btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deleteImg(${img.id})">刪除</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openImgModal() {
+  document.getElementById('img-date').value = new Date().toISOString().split('T')[0];
+  openModal('img-modal');
+}
+
+function saveImg() {
+  const data = {
+    id: Date.now(),
+    imgId: document.getElementById('img-id-input').value.trim(),
+    source: document.getElementById('img-source').value,
+    topic: document.getElementById('img-topic').value,
+    date: document.getElementById('img-date').value,
+    note: document.getElementById('img-note').value.trim()
+  };
+  if (!data.imgId) return alert('請填寫圖片ID');
+  DB.images.unshift(data);
+  saveData(); closeModal('img-modal'); renderImages();
+}
+
+function deleteImg(id) {
+  DB.images = DB.images.filter(i => i.id !== id);
+  saveData(); renderImages();
+}
+
+function renderQuotes() {
+  const list = document.getElementById('quote-list');
+  document.getElementById('quote-count').textContent = DB.quotes.length;
+  list.innerHTML = DB.quotes.map(q => `
+    <div class="quote-card">
+      <div style="flex:1;">
+        <div class="quote-text">「${q.text}」</div>
+        ${q.author ? `<div style="font-size:11px;color:var(--text3);margin-top:4px;">— ${q.author}</div>` : ''}
+        <div class="quote-category mt-12">
+          <span class="tag tag-topic" style="font-size:10px;">${q.category}</span>
+        </div>
+      </div>
+      <button class="btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deleteQuote(${q.id})">刪除</button>
+    </div>
+  `).join('');
+}
+
+function openQuoteModal() { openModal('quote-modal'); }
+
+function saveQuote() {
+  const text = document.getElementById('quote-text-input').value.trim();
+  if (!text) return alert('請填寫金句');
+  DB.quotes.unshift({
+    id: Date.now(),
+    text,
+    author: document.getElementById('quote-author').value.trim(),
+    category: document.getElementById('quote-cat').value.trim() || '通用'
+  });
+  saveData(); closeModal('quote-modal'); renderQuotes();
+  document.getElementById('quote-text-input').value = '';
+  document.getElementById('quote-author').value = '';
+  document.getElementById('quote-cat').value = '';
+}
+
+function deleteQuote(id) {
+  DB.quotes = DB.quotes.filter(q => q.id !== id);
+  saveData(); renderQuotes();
+}
+
+function renderTemplates() {
+  const grid = document.getElementById('tmpl-grid');
+  document.getElementById('tmpl-count').textContent = DB.templates.length;
+  grid.innerHTML = DB.templates.map(t => `
+    <div class="template-card">
+      <div class="template-header">
+        <div>
+          <div style="font-weight:600;margin-bottom:4px;">${t.name}</div>
+          <span class="tag tag-topic" style="font-size:10px;">${t.topic}</span>
+        </div>
+        <button class="btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deleteTmpl(${t.id})">刪除</button>
+      </div>
+      <div class="template-body">${t.body}</div>
+    </div>
+  `).join('');
+}
+
+function openTmplModal() { openModal('tmpl-modal'); }
+
+function saveTmpl() {
+  const name = document.getElementById('tmpl-name').value.trim();
+  const body = document.getElementById('tmpl-body').value.trim();
+  if (!name || !body) return alert('請填寫名稱和模板內容');
+  DB.templates.push({
+    id: Date.now(),
+    name,
+    topic: document.getElementById('tmpl-topic').value,
+    body
+  });
+  saveData(); closeModal('tmpl-modal'); renderTemplates();
+}
+
+function deleteTmpl(id) {
+  DB.templates = DB.templates.filter(t => t.id !== id);
+  saveData(); renderTemplates();
+}
+
+// ══════════════════════════════════════════════════
+// POSTS
+// ══════════════════════════════════════════════════
+let postFilters = { platform: '全部', topic: '全部' };
+
+function filterPosts(type, val, el) {
+  postFilters[type] = val;
+  const allSameGroup = el.parentElement.querySelectorAll('.filter-chip');
+  allSameGroup.forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderPosts();
+}
+
+function getAvgEng() {
+  if (!DB.posts.length) return 0;
+  return DB.posts.reduce((a,b) => a+b.eng, 0) / DB.posts.length;
+}
+
+function renderPosts() {
+  let posts = [...DB.posts];
+  if (postFilters.platform !== '全部') posts = posts.filter(p => p.platform === postFilters.platform);
+  if (postFilters.topic !== '全部') posts = posts.filter(p => p.topic === postFilters.topic);
+  posts.sort((a,b) => b.date.localeCompare(a.date));
+
+  document.getElementById('post-count-label').textContent = `${DB.posts.length} 則貼文`;
+
+  const avg = getAvgEng();
+  const tbody = document.getElementById('posts-tbody');
+  tbody.innerHTML = posts.map(p => {
+    const pct = Math.min(100, (p.eng / 15) * 100);
+    const color = p.eng >= 10 ? 'var(--green)' : p.eng >= 6 ? 'var(--gold)' : 'var(--accent2)';
+    const star = p.eng > avg * 1.3 ? '<span class="perf-star">★</span>' : '';
+    return `<tr>
+      <td style="font-family:'Space Mono',monospace;font-size:12px;">${p.date}</td>
+      <td><span class="tag tag-${p.platform.toLowerCase() === 'x' ? 'x' : 'threads'}">${p.platform}</span></td>
+      <td><span class="topic-${p.topic}" style="font-weight:500;">${p.topic}</span></td>
+      <td style="max-width:260px;color:var(--text2);">${p.summary.substring(0,50)}${p.summary.length>50?'...':''}</td>
+      <td>
+        <div class="engagement-bar">
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          <span style="font-family:'Space Mono',monospace;font-size:12px;color:${color};white-space:nowrap;">${p.eng}%</span>
+        </div>
+      </td>
+      <td style="text-align:center;">${star}</td>
+      <td><button class="btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deletePost(${p.id})">刪除</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openPostModal() {
+  document.getElementById('post-date').value = new Date().toISOString().split('T')[0];
+  openModal('post-modal');
+}
+
+function savePost() {
+  const summary = document.getElementById('post-summary').value.trim();
+  if (!summary) return alert('請填寫內容摘要');
+  DB.posts.unshift({
+    id: Date.now(),
+    date: document.getElementById('post-date').value,
+    platform: document.getElementById('post-platform').value,
+    topic: document.getElementById('post-topic').value,
+    eng: parseFloat(document.getElementById('post-eng').value) || 0,
+    summary,
+    img: document.getElementById('post-img').value.trim()
+  });
+  saveData(); closeModal('post-modal'); renderPosts();
+}
+
+function deletePost(id) {
+  if (!confirm('確定刪除？')) return;
+  DB.posts = DB.posts.filter(p => p.id !== id);
+  saveData(); renderPosts();
+}
+
+// ══════════════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════════════
+function renderAnalytics() {
+  const posts = DB.posts;
+  if (!posts.length) return;
+
+  // Stats strip
+  const avg = (posts.reduce((a,b) => a+b.eng,0)/posts.length).toFixed(1);
+  const best = [...posts].sort((a,b) => b.eng-a.eng)[0];
+  const threadsCount = posts.filter(p=>p.platform==='Threads').length;
+  const xCount = posts.filter(p=>p.platform==='X').length;
+
+  document.getElementById('stats-strip').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">平均互動率</div>
+      <div class="stat-value" style="color:var(--teal)">${avg}%</div>
+      <div class="stat-sub">全部 ${posts.length} 篇</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">最高互動率</div>
+      <div class="stat-value" style="color:var(--gold)">${best.eng}%</div>
+      <div class="stat-sub">${best.topic} · ${best.date}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Threads 貼文</div>
+      <div class="stat-value" style="color:var(--threads)">${threadsCount}</div>
+      <div class="stat-sub">佔 ${Math.round(threadsCount/posts.length*100)}%</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">X 貼文</div>
+      <div class="stat-value" style="color:var(--twitter)">${xCount}</div>
+      <div class="stat-sub">佔 ${Math.round(xCount/posts.length*100)}%</div>
+    </div>
+  `;
+
+  // Topic bar chart
+  const topicData = {};
+  const topicColors = { '回顧':'#64b5f6','觀念':'#2ec4b6','時事':'#ff7043','個股':'#f0c040','ESG':'#4caf7d','書摘':'#7c6fcd','展望':'#e91e8c' };
+  posts.forEach(p => {
+    if (!topicData[p.topic]) topicData[p.topic] = [];
+    topicData[p.topic].push(p.eng);
+  });
+  const topicAvgs = Object.entries(topicData).map(([k,v]) => ({ name:k, avg: v.reduce((a,b)=>a+b,0)/v.length, count:v.length }));
+  topicAvgs.sort((a,b) => b.avg-a.avg);
+  const maxAvg = Math.max(...topicAvgs.map(t=>t.avg));
+
+  document.getElementById('topic-bar-chart').innerHTML = topicAvgs.map(t => `
+    <div class="bar-row">
+      <div class="bar-label">${t.name}</div>
+      <div class="bar-outer">
+        <div class="bar-inner" style="width:${(t.avg/maxAvg)*100}%;background:${topicColors[t.name]||'var(--accent)'};">
+          <span style="color:rgba(0,0,0,0.7);font-size:11px;">${t.count}篇</span>
+        </div>
+      </div>
+      <div class="bar-value">${t.avg.toFixed(1)}%</div>
+    </div>
+  `).join('');
+
+  // Donut (Threads vs X)
+  const canvas = document.getElementById('donut-canvas');
+  const ctx = canvas.getContext('2d');
+  const total = posts.length;
+  const segments = [
+    { label:'Threads', count:threadsCount, color:'#a855f7' },
+    { label:'X', count:xCount, color:'#1d9bf0' }
+  ];
+  ctx.clearRect(0,0,160,160);
+  let startAngle = -Math.PI/2;
+  segments.forEach(seg => {
+    const angle = (seg.count/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(80,80);
+    ctx.arc(80,80,72,startAngle,startAngle+angle);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    startAngle += angle;
+  });
+  // Donut hole
+  ctx.beginPath();
+  ctx.arc(80,80,44,0,Math.PI*2);
+  ctx.fillStyle = '#1a1e28';
+  ctx.fill();
+  ctx.fillStyle = '#e8eaf0';
+  ctx.font = 'bold 18px Space Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(total, 80, 80);
+
+  document.getElementById('donut-legend').innerHTML = segments.map(s => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${s.color}"></div>
+      <span>${s.label}: ${s.count} 篇 (${Math.round(s.count/total*100)}%)</span>
+    </div>
+  `).join('');
+
+  // Lang chart
+  const zhPosts = posts.filter(p => p.topic !== '— no data');
+  // Approximate: X = English, Threads = Chinese
+  const zhAvg = posts.filter(p=>p.platform==='Threads').reduce((a,b)=>a+b.eng,0) / (posts.filter(p=>p.platform==='Threads').length||1);
+  const enAvg = posts.filter(p=>p.platform==='X').reduce((a,b)=>a+b.eng,0) / (posts.filter(p=>p.platform==='X').length||1);
+  const maxL = Math.max(zhAvg, enAvg);
+  document.getElementById('lang-chart').innerHTML = `
+    <div class="bar-row">
+      <div class="bar-label">中文</div>
+      <div class="bar-outer">
+        <div class="bar-inner" style="width:${(zhAvg/maxL)*100}%;background:var(--gold);"></div>
+      </div>
+      <div class="bar-value">${zhAvg.toFixed(1)}%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">英文</div>
+      <div class="bar-outer">
+        <div class="bar-inner" style="width:${(enAvg/maxL)*100}%;background:var(--teal);"></div>
+      </div>
+      <div class="bar-value">${enAvg.toFixed(1)}%</div>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--text3);">（以 Threads = 中文、X = 英文 估算）</div>
+  `;
+
+  // Trend canvas
+  const recentPosts = [...posts].sort((a,b)=>a.date.localeCompare(b.date)).slice(-10);
+  const tc = document.getElementById('trend-canvas');
+  const tx = tc.getContext('2d');
+  const W = tc.offsetWidth || 400, H = 160;
+  tc.width = W; tc.height = H;
+  tx.clearRect(0,0,W,H);
+
+  const maxE = Math.max(...recentPosts.map(p=>p.eng)) * 1.2;
+  const minE = 0;
+  const pad = { l:10, r:10, t:10, b:30 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // Grid
+  tx.strokeStyle = '#2a2f3f';
+  tx.lineWidth = 1;
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const y = pad.t + plotH * (1-f);
+    tx.beginPath(); tx.moveTo(pad.l,y); tx.lineTo(W-pad.r,y); tx.stroke();
+    tx.fillStyle = '#5c6480';
+    tx.font = '10px Space Mono';
+    tx.fillText((maxE * f).toFixed(0)+'%', 2, y+3);
+  });
+
+  if (recentPosts.length > 1) {
+    const xStep = plotW / (recentPosts.length - 1);
+
+    // Area fill
+    tx.beginPath();
+    recentPosts.forEach((p,i) => {
+      const x = pad.l + i * xStep;
+      const y = pad.t + plotH * (1 - p.eng/maxE);
+      i === 0 ? tx.moveTo(x,y) : tx.lineTo(x,y);
+    });
+    tx.lineTo(pad.l + (recentPosts.length-1)*xStep, H-pad.b);
+    tx.lineTo(pad.l, H-pad.b);
+    tx.closePath();
+    const grad = tx.createLinearGradient(0,pad.t,0,H);
+    grad.addColorStop(0,'rgba(232,69,69,0.3)');
+    grad.addColorStop(1,'rgba(232,69,69,0)');
+    tx.fillStyle = grad;
+    tx.fill();
+
+    // Line
+    tx.beginPath();
+    tx.strokeStyle = '#e84545';
+    tx.lineWidth = 2;
+    recentPosts.forEach((p,i) => {
+      const x = pad.l + i * xStep;
+      const y = pad.t + plotH * (1 - p.eng/maxE);
+      i === 0 ? tx.moveTo(x,y) : tx.lineTo(x,y);
+    });
+    tx.stroke();
+
+    // Dots + labels
+    recentPosts.forEach((p,i) => {
+      const x = pad.l + i * xStep;
+      const y = pad.t + plotH * (1 - p.eng/maxE);
+      tx.beginPath();
+      tx.arc(x,y,3,0,Math.PI*2);
+      tx.fillStyle = '#e84545';
+      tx.fill();
+
+      if (i % 2 === 0 || recentPosts.length <= 5) {
+        tx.fillStyle = '#5c6480';
+        tx.font = '9px Space Mono';
+        tx.textAlign = 'center';
+        tx.fillText(p.date.slice(5), x, H-pad.b+12);
+      }
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════
+// COMPETITORS
+// ══════════════════════════════════════════════════
+function renderCompetitors() {
+  const grid = document.getElementById('competitor-grid');
+  grid.innerHTML = DB.competitors.map(c => `
+    <div class="competitor-card">
+      <div class="competitor-header">
+        <div>
+          <div class="competitor-name">${c.name}</div>
+          <div class="competitor-handle">${c.handle}</div>
+        </div>
+        <button class="btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deleteComp(${c.id})">刪除</button>
+      </div>
+      ${c.note ? `<div style="font-size:12px;color:var(--text3);margin-bottom:10px;">${c.note}</div>` : ''}
+      <div class="competitor-topics">
+        ${c.topics.map(t => `<span class="tag tag-topic" style="font-size:10px;">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  renderKeywords();
+  renderWordCloud();
+}
+
+function openCompModal() { openModal('comp-modal'); }
+
+function saveComp() {
+  const name = document.getElementById('comp-name').value.trim();
+  if (!name) return alert('請填寫名稱');
+  DB.competitors.push({
+    id: Date.now(),
+    name,
+    handle: document.getElementById('comp-handle').value.trim(),
+    topics: document.getElementById('comp-topics').value.split(',').map(s=>s.trim()).filter(Boolean),
+    note: document.getElementById('comp-note').value.trim()
+  });
+  saveData(); closeModal('comp-modal'); renderCompetitors();
+}
+
+function deleteComp(id) {
+  DB.competitors = DB.competitors.filter(c => c.id !== id);
+  saveData(); renderCompetitors();
+}
+
+function renderKeywords() {
+  const container = document.getElementById('keyword-tags');
+  container.innerHTML = DB.keywords.map((k,i) => `
+    <div class="keyword-tag">
+      ${k.word} <span style="font-size:10px;color:var(--text3);">×${k.weight}</span>
+      <span class="remove" onclick="removeKeyword(${i})">×</span>
+    </div>
+  `).join('');
+}
+
+function removeKeyword(i) {
+  DB.keywords.splice(i, 1);
+  saveData(); renderKeywords(); renderWordCloud();
+}
+
+function openKeywordModal() { openModal('keyword-modal'); }
+
+function saveKeyword() {
+  const word = document.getElementById('kw-input').value.trim();
+  const weight = parseInt(document.getElementById('kw-weight').value) || 5;
+  if (!word) return alert('請輸入關鍵字');
+  DB.keywords.push({ word, weight });
+  saveData(); closeModal('keyword-modal'); renderKeywords(); renderWordCloud();
+  document.getElementById('kw-input').value = '';
+  document.getElementById('kw-weight').value = '5';
+}
+
+function renderWordCloud() {
+  const canvas = document.getElementById('wordcloud-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 600;
+  const H = 220;
+  canvas.width = W; canvas.height = H;
+
+  ctx.fillStyle = '#13161e';
+  ctx.fillRect(0,0,W,H);
+
+  const words = [...DB.keywords].sort(() => Math.random() - 0.5);
+  const colors = ['#e84545','#2ec4b6','#f0c040','#7c6fcd','#4caf7d','#ff7043','#64b5f6','#e91e8c'];
+
+  const placed = [];
+  let attempts = 0;
+
+  words.forEach((kw, i) => {
+    const fontSize = 14 + kw.weight * 3;
+    ctx.font = `bold ${fontSize}px 'Noto Sans TC', sans-serif`;
+    const tw = ctx.measureText(kw.word).width;
+    const th = fontSize * 1.2;
+    let x, y, tries = 0, ok = false;
+
+    while (tries < 80 && !ok) {
+      x = Math.random() * (W - tw - 20) + 10;
+      y = Math.random() * (H - th - 10) + fontSize;
+      ok = !placed.some(p => x < p.x+p.w+8 && x+tw > p.x-8 && y < p.y+p.h+4 && y+th > p.y-4);
+      tries++;
+    }
+
+    if (ok) {
+      placed.push({ x, y, w:tw, h:th });
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.globalAlpha = 0.7 + (kw.weight / 20);
+      ctx.fillText(kw.word, x, y);
+      ctx.globalAlpha = 1;
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════
+// PENDING
+// ══════════════════════════════════════════════════
+function renderPending() {
+  const list = document.getElementById('pending-list');
+
+  // Today's topic
+  const today = new Date();
+  const dow = today.getDay();
+  const todayTopic = TOPICS[dow];
+
+  list.innerHTML = DB.pending.map(p => `
+    <div class="pending-item">
+      <div class="pending-time">${p.time}</div>
+      <div class="pending-content">
+        <div class="pending-title">${p.title}</div>
+        ${p.content ? `<div style="font-size:12px;color:var(--text3);margin:6px 0;line-height:1.6;">${p.content}</div>` : ''}
+        <div class="pending-meta">
+          <span class="tag tag-${p.platform.toLowerCase() === 'x' ? 'x' : p.platform.toLowerCase() === '兩者' ? 'threads' : 'threads'}">${p.platform}</span>
+          ${p.topic ? `<span class="tag tag-topic">${p.topic}</span>` : ''}
+          ${p.isAuto ? '<span class="auto-badge">AUTO</span>' : '<span class="urgent-badge">緊急</span>'}
+        </div>
+      </div>
+      ${!p.isAuto ? `<button class="btn-ghost" style="font-size:11px;color:var(--accent);" onclick="deletePending(${p.id})">刪除</button>` : ''}
+    </div>
+  `).join('') || '<div style="color:var(--text3);font-size:13px;padding:20px 0;">今日尚無排程</div>';
+
+  // Info card
+  list.innerHTML += `
+    <div class="card mt-16" style="border-color:rgba(76,175,125,0.3);">
+      <div class="card-title">今日自動生成預覽</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:32px;">${todayTopic.emoji}</span>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:${todayTopic.color}">${todayTopic.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">Cron Job 將於 17:30 自動生成 — ${todayTopic.angles[0]}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openUrgentModal() {
+  const now = new Date();
+  document.getElementById('urgent-time').value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  openModal('urgent-modal');
+}
+
+function saveUrgent() {
+  const title = document.getElementById('urgent-title').value.trim();
+  if (!title) return alert('請填寫主題');
+  DB.pending.push({
+    id: Date.now(),
+    time: document.getElementById('urgent-time').value,
+    platform: document.getElementById('urgent-platform').value,
+    title,
+    content: document.getElementById('urgent-content').value.trim(),
+    isAuto: false,
+    topic: ''
+  });
+  saveData(); closeModal('urgent-modal'); renderPending();
+}
+
+function deletePending(id) {
+  DB.pending = DB.pending.filter(p => p.id !== id);
+  saveData(); renderPending();
+}
+
+// ══════════════════════════════════════════════════
+// MODAL HELPERS
+// ══════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.add('hidden');
+  });
+});
+
+// ══════════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  document.getElementById('current-time').textContent = t;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+renderWeekly();
+</script>
+</body>
+</html>
