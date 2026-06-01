@@ -812,6 +812,7 @@
       <span class="cron-dot"></span>
       CRON 17:30
     </div>
+    <button class="btn btn-outline btn-sm" onclick="syncFromSheet()" style="font-size:11px;font-family:'Space Mono',monospace;">⟳ 同步</button>
     <span id="current-time">--:--</span>
   </div>
 </header>
@@ -1344,6 +1345,45 @@ const TOPICS = {
   6: { name:'書摘', emoji:'📚', color:'#7c6fcd', angles:['一個顛覆你看法的論點','書中金句與現況連結','這本書教我最重要的事'] }
 };
 
+// ══════════════════════════════════════════════════
+// API 設定
+// ══════════════════════════════════════════════════
+const API_URL = 'https://script.google.com/macros/s/AKfycbyhnBOWqB68_LgTLAvWx5ywGYiekGP1xDGiw4_gbTMkVwcZ7qiC3375eyl36tzvD9Yx5g/exec';
+
+async function apiGet(action) {
+  try {
+    const res = await fetch(`${API_URL}?action=${action}`);
+    const data = await res.json();
+    return data.ok ? data.data : [];
+  } catch(e) { console.error('API GET error', e); return []; }
+}
+
+async function apiPost(action, payload) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action, payload })
+    });
+    const data = await res.json();
+    return data.ok;
+  } catch(e) { console.error('API POST error', e); return false; }
+}
+
+function showSyncStatus(msg, ok = true) {
+  let el = document.getElementById('sync-status');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sync-status';
+    el.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;transition:opacity 0.4s;font-family:"Space Mono",monospace;';
+    document.body.appendChild(el);
+  }
+  el.style.background = ok ? 'rgba(76,175,125,0.9)' : 'rgba(232,69,69,0.9)';
+  el.style.color = '#fff';
+  el.style.opacity = '1';
+  el.textContent = msg;
+  setTimeout(() => { el.style.opacity = '0'; }, 2500);
+}
+
 function defaultData() {
   return {
     ideas: [
@@ -1586,7 +1626,7 @@ function openIdeaModal(id) {
 
 function editIdea(id) { openIdeaModal(id); }
 
-function saveIdea() {
+async function saveIdea() {
   const editId = parseInt(document.getElementById('idea-edit-id').value);
   const data = {
     id: editId || Date.now(),
@@ -1601,8 +1641,10 @@ function saveIdea() {
   if (editId) {
     const idx = DB.ideas.findIndex(i => i.id === editId);
     DB.ideas[idx] = data;
+    apiPost('updateIdea', data).then(ok => showSyncStatus(ok ? '✓ 已同步到 Google Sheet' : '⚠ 本地已儲存，同步失敗', ok));
   } else {
     DB.ideas.unshift(data);
+    apiPost('addIdea', data).then(ok => showSyncStatus(ok ? '✓ 已同步到 Google Sheet' : '⚠ 本地已儲存，同步失敗', ok));
   }
   saveData(); closeModal('idea-modal'); renderIdeas();
 }
@@ -1611,6 +1653,7 @@ function deleteIdea(id) {
   if (!confirm('確定刪除？')) return;
   DB.ideas = DB.ideas.filter(i => i.id !== id);
   saveData(); renderIdeas();
+  apiPost('deleteIdea', { id }).then(ok => showSyncStatus(ok ? '✓ 已從 Google Sheet 刪除' : '⚠ 本地已刪除，同步失敗', ok));
 }
 
 // ══════════════════════════════════════════════════
@@ -1804,10 +1847,10 @@ function openPostModal() {
   openModal('post-modal');
 }
 
-function savePost() {
+async function savePost() {
   const summary = document.getElementById('post-summary').value.trim();
   if (!summary) return alert('請填寫內容摘要');
-  DB.posts.unshift({
+  const data = {
     id: Date.now(),
     date: document.getElementById('post-date').value,
     platform: document.getElementById('post-platform').value,
@@ -1815,14 +1858,18 @@ function savePost() {
     eng: parseFloat(document.getElementById('post-eng').value) || 0,
     summary,
     img: document.getElementById('post-img').value.trim()
-  });
+  };
+  DB.posts.unshift(data);
   saveData(); closeModal('post-modal'); renderPosts();
+  showSyncStatus('⏳ 同步中...', true);
+  apiPost('addPost', data).then(ok => showSyncStatus(ok ? '✓ 已同步，Telegram 通知已發送' : '⚠ 本地已儲存，同步失敗', ok));
 }
 
 function deletePost(id) {
   if (!confirm('確定刪除？')) return;
   DB.posts = DB.posts.filter(p => p.id !== id);
   saveData(); renderPosts();
+  apiPost('deletePost', { id }).then(ok => showSyncStatus(ok ? '✓ 已從 Google Sheet 刪除' : '⚠ 本地已刪除，同步失敗', ok));
 }
 
 // ══════════════════════════════════════════════════
@@ -2228,6 +2275,49 @@ function updateClock() {
 }
 setInterval(updateClock, 1000);
 updateClock();
+
+// ══════════════════════════════════════════════════
+// SYNC FROM GOOGLE SHEET
+// ══════════════════════════════════════════════════
+async function syncFromSheet() {
+  showSyncStatus('⟳ 從 Google Sheet 同步中...', true);
+  try {
+    const [ideas, posts] = await Promise.all([
+      apiGet('getIdeas'),
+      apiGet('getPosts')
+    ]);
+
+    if (ideas.length > 0) {
+      // 合併：Sheet 的資料優先，本地 localStorage-only 資料保留
+      const sheetIds = new Set(ideas.map(i => i.id.toString()));
+      const localOnly = DB.ideas.filter(i => !sheetIds.has(i.id.toString()));
+      DB.ideas = [...ideas.map(i => ({
+        id: i.id, title: i.title, topic: i.topic, lang: i.lang,
+        source: i.source, status: i.status, tags: i.tags
+      })), ...localOnly];
+    }
+
+    if (posts.length > 0) {
+      const sheetIds = new Set(posts.map(p => p.id.toString()));
+      const localOnly = DB.posts.filter(p => !sheetIds.has(p.id.toString()));
+      DB.posts = [...posts.map(p => ({
+        id: p.id, date: p.date, platform: p.platform, topic: p.topic,
+        summary: p.summary, eng: parseFloat(p.eng) || 0, img: p.img
+      })), ...localOnly];
+    }
+
+    saveData();
+    showSyncStatus(`✓ 同步完成：${DB.ideas.length} 則靈感，${DB.posts.length} 篇貼文`, true);
+
+    // 重新渲染當前頁面
+    const activeSection = document.querySelector('.section.active')?.id?.replace('s-', '');
+    if (activeSection === 'ideas') renderIdeas();
+    else if (activeSection === 'posts') renderPosts();
+    else if (activeSection === 'analytics') renderAnalytics();
+  } catch(e) {
+    showSyncStatus('⚠ 同步失敗，請稍後再試', false);
+  }
+}
 
 // ══════════════════════════════════════════════════
 // INIT
